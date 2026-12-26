@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Inner frame</title></head>
+<body style="font-family:sans-serif">
+<h3>Inner content</h3>
+<label>Your name <input id="n"></label>
+<button onclick="document.getElementById('o').textContent='Hello from frame, '+document.getElementById('n').value">Say hello</button>
+<p id="o" role="status"></p>
+</body></html>

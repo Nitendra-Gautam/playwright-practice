@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mouse Actions | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Mouse Actions</h1>
+<section><h2>Clicks</h2>
+<button id="single">Click me</button> <button id="double">Double click me</button>
+<button id="right">Right click me</button> <button id="shift">Shift + click me</button> <button id="hold">Press and hold (1s)</button>
+<p class="out" id="clickOut" role="status"></p></section>
+<section><h2>Hover</h2>
+<div class="tip"><button>Hover for tooltip</button><span role="tooltip">You found the tooltip!</span></div>
+<div class="menu"><button>Products</button><ul><li>Laptops</li><li>Phones</li><li>Cameras</li></ul></div>
+<p class="out" id="hoverOut" role="status"></p></section>
+<section><h2>Drag and drop</h2>
+<div class="box" id="source" data-testid="source"><div id="card" draggable="true" class="box">Drag me</div></div>
+<div class="box" id="target" data-testid="target">Drop here</div>
+<p class="out" id="dragOut" role="status"></p></section>
+<section><h2>Slider and mouse position</h2>
+<label>Volume <input type="range" id="slider" min="0" max="100" value="20"></label> <b id="sliderOut">20</b>
+<div class="box" id="pad" style="width:300px;height:120px">Click anywhere in this pad</div>
+<p class="out" id="posOut" role="status"></p></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Perform every click type and assert the message.</li><li>Hover over Products and choose Phones.</li><li>Drag the card onto the target.</li><li>Set the slider to 75.</li><li>Click the pad at x=50, y=40.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const say = (id, t) => $(id).textContent = t;
+$('single').onclick = () => say('clickOut', 'Single click done');
+$('double').ondblclick = () => say('clickOut', 'Double click done');
+$('right').oncontextmenu = e => { e.preventDefault(); say('clickOut', 'Right click done'); };
+$('shift').onclick = e => say('clickOut', e.shiftKey ? 'Shift click done' : 'Hold Shift while clicking');
+let timer;
+$('hold').onmousedown = () => timer = setTimeout(() => say('clickOut', 'Long press done'), 1000);
+$('hold').onmouseup = $('hold').onmouseleave = () => clearTimeout(timer);
+document.querySelectorAll('.menu li').forEach(li => li.onclick = () => say('hoverOut', 'Selected ' + li.textContent));
+$('card').ondragstart = e => e.dataTransfer.setData('text/plain', 'card');
+for (const id of ['source', 'target']) {
+  $(id).ondragover = e => e.preventDefault();
+  $(id).ondrop = e => { e.preventDefault(); $(id).appendChild($('card')); say('dragOut', 'Card is in ' + id); };
+}
+$('slider').oninput = e => say('sliderOut', e.target.value);
+$('pad').onclick = e => { const r = $('pad').getBoundingClientRect(); say('posOut', `x=${Math.round(e.clientX - r.left)}, y=${Math.round(e.clientY - r.top)}`); };
+</script>
+</body>
+</html>

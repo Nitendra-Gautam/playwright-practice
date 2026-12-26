@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Network</h1>
+<section><h2>Fetch users</h2><button id="get">Get users</button><ul id="users"></ul><p class="out" id="netOut" role="status"></p></section>
+<section><h2>Images and links</h2><img src="data/missing.png" alt="Broken image" width="80" height="40"><br><a href="missing-page.html">Broken link</a> | <a href="forms.html">Working link</a></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Use waitForResponse and check the status is 200.</li><li>Use page.route to return your own users.</li><li>Force a 500 error and verify the message.</li><li>Find the broken image and the broken link.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+$('get').onclick = async () => {
+  $('users').replaceChildren(); $('netOut').textContent = 'Loading...';
+  try {
+    const res = await fetch('data/users.json');
+    if (!res.ok) throw new Error(res.status);
+    const list = await res.json();
+    $('users').replaceChildren(...list.map(u => Object.assign(document.createElement('li'), { textContent: `${u.name} - ${u.role}` })));
+    $('netOut').textContent = `Loaded ${list.length} users`;
+  } catch (e) { $('netOut').textContent = 'Error: ' + e.message; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropdowns | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Dropdowns</h1>
+<section><h2>Native select</h2><label>Country <select id="country"><option value="">Choose</option><option value="in">India</option><option value="us">USA</option><option value="jp">Japan</option></select></label>
+<label>City (depends on country) <select id="city" disabled><option>Choose country first</option></select></label><p class="out" id="selOut" role="status"></p></section>
+<section><h2>Multi select</h2><select id="multi" multiple aria-label="Toppings"><option>Cheese</option><option>Onion</option><option>Olives</option><option>Corn</option></select><p class="out" id="multiOut" role="status"></p></section>
+<section><h2>Custom dropdown (not a select)</h2><button id="dd" aria-haspopup="listbox" aria-expanded="false">Select language</button><ul class="list hidden" role="listbox" id="ddList"></ul></section>
+<section><h2>Dynamic autosuggest (loads after a delay)</h2><input id="auto" role="combobox" aria-label="Search state" aria-expanded="false" autocomplete="off" placeholder="Type a state"><ul class="list hidden" role="listbox" id="sugg"></ul><p class="out" id="autoOut" role="status"></p></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Select by value, label and index.</li><li>Choose India, then Jaipur.</li><li>Select three toppings at once.</li><li>Pick TypeScript from the custom dropdown.</li><li>Type "Ra" and choose Rajasthan from the suggestions.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const cities = { in: ['Jaipur', 'Lucknow', 'Pune'], us: ['Boston', 'Austin'], jp: ['Tokyo', 'Osaka'] };
+$('country').onchange = () => {
+  const list = cities[$('country').value];
+  $('city').disabled = true;
+  $('city').innerHTML = '<option>Loading...</option>';
+  setTimeout(() => {
+    $('city').innerHTML = (list || ['Choose country first']).map(c => `<option>${c}</option>`).join('');
+    $('city').disabled = !list;
+    $('selOut').textContent = list ? 'Cities loaded' : '';
+  }, 800);
+};
+$('multi').onchange = () => $('multiOut').textContent = [...$('multi').selectedOptions].map(o => o.value).join(', ');
+
+function fill(ul, items, pick) {
+  ul.innerHTML = '';
+  for (const text of items) {
+    const li = document.createElement('li');
+    li.role = 'option'; li.textContent = text; li.onclick = () => pick(text);
+    ul.appendChild(li);
+  }
+}
+const show = (ul, control, open) => { ul.classList.toggle('hidden', !open); control.setAttribute('aria-expanded', open); };
+fill($('ddList'), ['JavaScript', 'TypeScript', 'Python', 'Java', 'C#'], t => { $('dd').textContent = t; show($('ddList'), $('dd'), false); });
+$('dd').onclick = () => show($('ddList'), $('dd'), $('ddList').classList.contains('hidden'));
+
+const states = ['Andhra Pradesh', 'Assam', 'Bihar', 'Goa', 'Gujarat', 'Kerala', 'Maharashtra', 'Punjab', 'Rajasthan', 'Tamil Nadu', 'Uttar Pradesh', 'West Bengal'];
+let t;
+$('auto').oninput = () => {
+  clearTimeout(t);
+  show($('sugg'), $('auto'), false);
+  t = setTimeout(() => {
+    const q = $('auto').value.toLowerCase();
+    const found = q ? states.filter(s => s.toLowerCase().includes(q)) : [];
+    fill($('sugg'), found, s => { $('auto').value = s; $('autoOut').textContent = 'Chosen: ' + s; show($('sugg'), $('auto'), false); });
+    show($('sugg'), $('auto'), found.length > 0);
+  }, 500);
+};
+</script>
+</body>
+</html>

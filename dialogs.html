@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerts, Modals and Windows | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Alerts, Modals and Windows</h1>
+<section><h2>Browser dialogs</h2><button id="alert">Show alert</button><button id="confirm">Show confirm</button><button id="prompt">Show prompt</button><p class="out" id="dOut" role="status"></p></section>
+<section><h2>HTML modal and toast</h2><button id="open">Open modal</button><dialog id="modal" aria-label="Subscribe"><h2>Subscribe</h2><label>Email <input id="sub"></label><br><button id="save">Save</button><button id="close">Close</button></dialog><button id="toastBtn">Show toast</button></section>
+<section><h2>New tabs and popups</h2><a href="popup.html" target="_blank">Open in new tab</a><br><button id="pop">Open popup window</button><button id="multi">Open two windows</button></section>
+<section><h2>Browser permission</h2><button id="geo">Show my location</button><p class="out" id="geoOut" role="status"></p></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Accept the alert, dismiss the confirm, answer the prompt.</li><li>Save an email in the modal.</li><li>Assert the toast appears and then disappears.</li><li>Switch to the new tab and read its heading.</li><li>Grant geolocation with a fake position.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const out = t => $('dOut').textContent = t;
+$('alert').onclick = () => { alert('This is an alert'); out('Alert closed'); };
+$('confirm').onclick = () => out(confirm('Are you sure?') ? 'You accepted' : 'You dismissed');
+$('prompt').onclick = () => { const n = prompt('What is your name?'); out(n === null ? 'Prompt cancelled' : 'Hello ' + n); };
+$('open').onclick = () => $('modal').showModal();
+$('close').onclick = () => $('modal').close();
+$('save').onclick = () => { out('Subscribed: ' + $('sub').value); $('modal').close(); };
+$('toastBtn').onclick = () => {
+  const d = document.createElement('div'); d.className = 'toast'; d.role = 'status'; d.textContent = 'Saved successfully';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 3000);
+};
+$('pop').onclick = () => window.open('popup.html', '_blank', 'width=400,height=300');
+$('multi').onclick = () => { window.open('popup.html?n=1'); window.open('popup.html?n=2'); };
+$('geo').onclick = () => navigator.geolocation.getCurrentPosition(
+  p => $('geoOut').textContent = `${p.coords.latitude.toFixed(2)}, ${p.coords.longitude.toFixed(2)}`,
+  () => $('geoOut').textContent = 'Permission denied');
+</script>
+</body>
+</html>

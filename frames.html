@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frames and Shadow DOM | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Frames and Shadow DOM</h1>
+<section><h2>Iframe</h2><iframe src="frame-inner.html" title="Simple frame" name="simple"></iframe></section>
+<section><h2>Nested iframe</h2><iframe src="frame-outer.html" title="Outer frame" style="height:320px"></iframe></section>
+<section><h2>Open shadow DOM</h2><div id="host"></div></section>
+<section><h2>SVG elements</h2><svg width="220" height="80" role="img" aria-label="Shapes"><circle id="circle" cx="40" cy="40" r="30" fill="crimson"></circle><rect id="rect" x="100" y="10" width="80" height="60" fill="royalblue"></rect></svg><p class="out" id="svgOut" role="status"></p></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Type a name inside the simple frame.</li><li>Click the button in the inner frame of the nested frame.</li><li>Fill the field inside the shadow DOM.</li><li>Click the circle, then the rectangle.</li></ol></section>
+</main>
+<script type="module">
+const root = document.getElementById('host').attachShadow({ mode: 'open' });
+root.innerHTML = '<label>Shadow input <input></label> <button>Shadow button</button><p role="status"></p>';
+root.querySelector('button').onclick = () => root.querySelector('p').textContent = 'Shadow says: ' + root.querySelector('input').value;
+for (const id of ['circle', 'rect']) document.getElementById(id).onclick = () => document.getElementById('svgOut').textContent = 'Clicked ' + id;
+</script>
+</body>
+</html>

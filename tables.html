@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tables | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Tables</h1>
+<section><h2>Static table</h2><table id="books"><caption>Books</caption><thead><tr><th>Title</th><th>Author</th><th>Price</th></tr></thead><tbody>
+<tr><td>Learn JS</td><td>Amit</td><td>300</td></tr><tr><td>Master Selenium</td><td>Neha</td><td>500</td></tr><tr><td>Playwright Basics</td><td>Ravi</td><td>450</td></tr><tr><td>Advanced TS</td><td>Neha</td><td>700</td></tr></tbody></table></section>
+<section><h2>Dynamic employee table</h2>
+<input id="filter" placeholder="Filter rows" aria-label="Filter rows"><button id="add">Add employee</button><button id="shuffle">Shuffle rows</button>
+<table id="emp"><thead><tr><th><input type="checkbox" id="pickAll" aria-label="Select all rows"></th><th><button data-k="id">ID</button></th><th><button data-k="name">Name</button></th><th><button data-k="dept">Department</button></th><th><button data-k="salary">Salary</button></th><th>Action</th></tr></thead><tbody></tbody></table>
+<button id="prev">Previous</button> <span id="page"></span> <button id="next">Next</button><p class="out" id="selected" role="status"></p></section>
+<section><h2>Changing values and columns</h2><p>Reload the page: column order and values change.</p><table id="live"></table><button id="refresh">Refresh</button></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Total the price of all books.</li><li>Delete the row for a given name, wherever it is.</li><li>Find an employee who is on page 3.</li><li>Sort by salary and verify the order.</li><li>Read the CPU value of Chrome, whatever column it is in.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const names = ['Aarav', 'Diya', 'Kabir', 'Isha', 'Rohan', 'Meera', 'Vivaan', 'Anaya', 'Arjun', 'Sara', 'Dev', 'Tara', 'Neel', 'Pooja', 'Yash'];
+const depts = ['QA', 'Dev', 'HR', 'Sales'];
+let rows = names.map((name, i) => ({ id: i + 1, name, dept: depts[i % 4], salary: 30000 + (i * 7919) % 50000 }));
+let page = 1, dir = 1, nextId = 16;
+const picked = new Set();
+const visible = () => rows.filter(r => Object.values(r).join(' ').toLowerCase().includes($('filter').value.toLowerCase()));
+function draw() {
+  const list = visible(), pages = Math.max(1, Math.ceil(list.length / 5));
+  page = Math.min(page, pages);
+  const shown = list.slice((page - 1) * 5, page * 5);
+  document.querySelector('#emp tbody').innerHTML = shown.map(r =>
+    `<tr><td><input type="checkbox" aria-label="Select ${r.name}" data-id="${r.id}"${picked.has(r.id) ? ' checked' : ''}></td><td>${r.id}</td><td>${r.name}</td><td>${r.dept}</td><td>${r.salary}</td><td><button data-del="${r.id}">Delete</button></td></tr>`).join('');
+  $('page').textContent = `Page ${page} of ${pages}`;
+  $('prev').disabled = page === 1; $('next').disabled = page === pages;
+  $('pickAll').checked = shown.length > 0 && shown.every(r => picked.has(r.id));
+  $('selected').textContent = `Selected: ${picked.size}`;
+}
+$('emp').onclick = e => {
+  const t = e.target;
+  if (t.dataset.del) { rows = rows.filter(r => r.id != t.dataset.del); picked.delete(+t.dataset.del); }
+  else if (t.dataset.id) { t.checked ? picked.add(+t.dataset.id) : picked.delete(+t.dataset.id); }
+  else if (t.id === 'pickAll') { document.querySelectorAll('[data-id]').forEach(c => t.checked ? picked.add(+c.dataset.id) : picked.delete(+c.dataset.id)); }
+  else if (t.dataset.k) { const k = t.dataset.k; rows.sort((a, b) => (a[k] > b[k] ? 1 : -1) * dir); dir *= -1; }
+  else return;
+  draw();
+};
+$('filter').oninput = () => { page = 1; draw(); };
+$('add').onclick = () => { rows.push({ id: nextId, name: 'New' + nextId, dept: 'QA', salary: 40000 }); nextId++; draw(); };
+$('shuffle').onclick = () => { rows.sort(() => Math.random() - .5); draw(); };
+$('prev').onclick = () => { page--; draw(); };
+$('next').onclick = () => { page++; draw(); };
+draw();
+
+const cols = ['CPU', 'Memory', 'Disk'].sort(() => Math.random() - .5);
+const units = { CPU: '%', Memory: ' MB', Disk: ' MB/s' };
+function live() {
+  $('live').innerHTML = `<thead><tr><th>Name</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>` +
+    ['Chrome', 'Firefox', 'System'].map(n => `<tr><td>${n}</td>${cols.map(c => `<td>${(Math.random() * 90).toFixed(1)}${units[c]}</td>`).join('')}</tr>`).join('') + '</tbody>';
+}
+$('refresh').onclick = live;
+live();
+</script>
+</body>
+</html>

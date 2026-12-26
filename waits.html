@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waits and Dynamic Elements | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Waits and Dynamic Elements</h1>
+<section><h2>Delayed content</h2><button id="load">Load data</button><p id="spinner" class="hidden">Loading...</p><p class="out" id="data" role="status"></p></section>
+<section><h2>Enabled later</h2><button id="start">Start countdown</button><button id="late" disabled>Submit</button><p class="out" id="lateOut" role="status"></p></section>
+<section><h2>Changing ID and class</h2><span id="holder"></span><p class="out" id="dynOut" role="status"></p></section>
+<section><h2>Appear and disappear</h2><button id="addEl">Add element</button><button id="rm">Remove last</button><div id="items"></div></section>
+<section><h2>Progress bar</h2><progress id="bar" max="100" value="0" aria-label="Progress"></progress> <b id="pct">0%</b> <button id="run">Run</button></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Wait for the data without waitForTimeout.</li><li>Click Submit once it is enabled.</li><li>Click the dynamic button without using its id or class.</li><li>Add 5 elements, remove 2 and assert the count.</li><li>Wait until progress reaches 100%.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+$('load').onclick = () => {
+  $('data').textContent = ''; $('spinner').classList.remove('hidden');
+  setTimeout(() => { $('spinner').classList.add('hidden'); $('data').textContent = 'Data loaded successfully'; }, 2000 + Math.random() * 2000);
+};
+$('start').onclick = () => setTimeout(() => $('late').disabled = false, 3000);
+$('late').onclick = () => $('lateOut').textContent = 'Submitted';
+const b = document.createElement('button');
+b.id = 'btn-' + Math.random().toString(36).slice(2, 8);
+b.className = 'c' + Math.random().toString(36).slice(2, 8);
+b.textContent = 'Dynamic button';
+b.onclick = () => $('dynOut').textContent = 'Dynamic button clicked';
+$('holder').appendChild(b);
+let n = 0;
+$('addEl').onclick = () => setTimeout(() => {
+  const p = document.createElement('p'); p.className = 'item'; p.textContent = 'Element ' + ++n; $('items').appendChild(p);
+}, 300);
+$('rm').onclick = () => $('items').lastElementChild?.remove();
+$('run').onclick = () => {
+  let v = 0; $('run').disabled = true;
+  const t = setInterval(() => {
+    $('bar').value = v += 5; $('pct').textContent = v + '%';
+    if (v >= 100) { clearInterval(t); $('run').disabled = false; }
+  }, 200);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login and Shopping Cart | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Login and Shopping Cart</h1>
+<section id="loginBox"><h2>Sign in</h2><p>Demo user: <code>student</code> / <code>Playwright@123</code> (fake login, for practice only)</p>
+<form id="login"><label>Username <input id="user"></label> <label>Password <input type="password" id="pass"></label> <button>Login</button></form><p class="out" id="err" role="alert"></p></section>
+<section id="shop" class="hidden"><h2>Shop</h2><p>Welcome, student. <button id="logout">Logout</button></p><div id="products" class="cards"></div>
+<h2>Cart (<span id="count">0</span>)</h2><ul id="cart"></ul><p>Total: ₹<b id="total">0</b></p><button id="checkout">Checkout</button><p class="out" id="order" role="status"></p></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Test a wrong password.</li><li>Log in once, save storageState and reuse it.</li><li>Add two products, verify the total and check out.</li><li>Convert your test to the Page Object Model.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const items = [['Keyboard', 900], ['Mouse', 500], ['Monitor', 8000], ['Headset', 1500]];
+let cart = [];
+const logged = () => { try { return localStorage.getItem('pw-user') === 'student'; } catch { return window.ok; } };
+const setLogged = v => { window.ok = v; try { v ? localStorage.setItem('pw-user', 'student') : localStorage.removeItem('pw-user'); } catch {} };
+function view() { const in_ = logged(); $('shop').classList.toggle('hidden', !in_); $('loginBox').classList.toggle('hidden', in_); }
+$('login').onsubmit = e => {
+  e.preventDefault();
+  if ($('user').value === 'student' && $('pass').value === 'Playwright@123') { setLogged(true); $('err').textContent = ''; view(); }
+  else $('err').textContent = 'Invalid username or password';
+};
+function drawCart() {
+  $('cart').replaceChildren(...cart.map(([n, p], i) => {
+    const li = document.createElement('li'); li.textContent = `${n} ₹${p} `;
+    const b = document.createElement('button'); b.textContent = 'Remove'; b.onclick = () => { cart.splice(i, 1); drawCart(); };
+    li.appendChild(b); return li;
+  }));
+  $('count').textContent = cart.length;
+  $('total').textContent = cart.reduce((s, [, p]) => s + p, 0);
+}
+for (const [name, price] of items) {
+  const d = document.createElement('div'); d.className = 'box product';
+  d.innerHTML = `<span class="icon" aria-hidden="true">${{ Keyboard: '⌨️', Mouse: '🖱️', Monitor: '🖥️', Headset: '🎧' }[name]}</span><h3>${name}</h3><p>₹${price}</p><button>Add to cart</button>`;
+  d.querySelector('button').onclick = () => { cart.push([name, price]); $('order').textContent = ''; drawCart(); };
+  $('products').appendChild(d);
+}
+$('checkout').onclick = () => {
+  if (!cart.length) { $('order').textContent = 'Cart is empty'; return; }
+  cart = []; drawCart(); $('order').textContent = 'Order placed successfully';
+};
+$('logout').onclick = () => { setLogged(false); cart = []; drawCart(); view(); };
+view();
+</script>
+</body>
+</html>

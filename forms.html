@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forms and Inputs | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Forms and Inputs</h1>
+<section><h2>Registration</h2><form id="form" novalidate>
+<p><label>Full name <input id="name" name="name"></label></p>
+<p><label>Email <input type="email" id="email" name="email"></label></p>
+<p><label>Password <input type="password" id="password"></label></p>
+<p><label>Age <input type="number" id="age" min="18" max="60"></label></p>
+<p><input placeholder="Phone number" data-testid="phone"></p>
+<p><label>Address <textarea id="address"></textarea></label></p>
+<fieldset><legend>Gender</legend><label><input type="radio" name="gender" value="Male"> Male</label> <label><input type="radio" name="gender" value="Female"> Female</label> <label><input type="radio" name="gender" value="Other"> Other</label></fieldset>
+<fieldset><legend>Skills</legend><label><input type="checkbox" id="all"> Select all</label><br>
+<label><input type="checkbox" class="skill" value="JavaScript"> JavaScript</label> <label><input type="checkbox" class="skill" value="TypeScript"> TypeScript</label> <label><input type="checkbox" class="skill" value="Playwright"> Playwright</label></fieldset>
+<p><label><input type="checkbox" role="switch" id="news"> Newsletter</label></p>
+<p><label>Favourite colour <input type="color" id="color" value="#000000"></label></p>
+<button type="submit">Register</button> <button type="reset">Reset</button></form>
+<p class="out" id="formOut" role="status"></p></section>
+<section><h2>Input states</h2>
+<input aria-label="Disabled field" disabled value="disabled"><input aria-label="Read only field" readonly value="read only">
+<input aria-label="Hidden until shown" id="secret" class="hidden"><button id="toggle">Show / hide field</button>
+<div contenteditable="true" class="box" role="textbox" aria-label="Rich text">Edit this text</div></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Submit the empty form and assert both errors.</li><li>Fill the form correctly and verify the summary.</li><li>Check Select all, then uncheck TypeScript.</li><li>Assert disabled, read only, hidden and visible states.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const skills = () => [...document.querySelectorAll('.skill')];
+$('all').onchange = () => skills().forEach(c => c.checked = $('all').checked);
+skills().forEach(c => c.onchange = () => {
+  const n = skills().filter(s => s.checked).length;
+  $('all').checked = n === 3; $('all').indeterminate = n > 0 && n < 3;
+});
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const errors = [];
+  if (!$('name').value.trim()) errors.push('Name is required');
+  if (!/^\S+@\S+\.\S+$/.test($('email').value)) errors.push('Valid email is required');
+  const gender = document.querySelector('[name=gender]:checked')?.value || 'not given';
+  $('formOut').textContent = errors.length ? errors.join('. ') :
+    `Registered ${$('name').value} (${gender}); skills: ${skills().filter(s => s.checked).map(s => s.value).join(', ') || 'none'}`;
+};
+$('form').onreset = () => { $('formOut').textContent = ''; $('all').indeterminate = false; };
+$('toggle').onclick = () => $('secret').classList.toggle('hidden');
+</script>
+</body>
+</html>

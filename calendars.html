@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendars | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Calendars</h1>
+<section><h2>Native date and time</h2><label>Date <input type="date" id="date"></label> <label>Time <input type="time" id="time"></label> <label>Month <input type="month" id="month"></label></section>
+<section><h2>Custom date picker</h2><input id="picker" readonly aria-label="Travel date" placeholder="Click to pick"><div id="cal" class="hidden box">
+<button id="prev" aria-label="Previous month">&lt;</button><select id="m" aria-label="Month"></select><select id="y" aria-label="Year"></select><button id="next" aria-label="Next month">&gt;</button>
+<div class="days" id="days" role="grid"></div></div></section>
+<section><h2>Date range</h2><label>Check in <input type="date" id="in"></label> <label>Check out <input type="date" id="out"></label><p class="out" id="rangeOut" role="status"></p></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Fill the native date with 2027-03-15.</li><li>Pick 15 August 2028 using only the custom picker.</li><li>Write a reusable function selectDate(page, day, month, year).</li><li>Verify a 4 night stay.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const today = new Date();
+let m = today.getMonth(), y = today.getFullYear(), chosen = '';
+$('m').innerHTML = months.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+for (let i = 1970; i <= 2040; i++) $('y').add(new Option(i, i));
+function draw() {
+  $('m').value = m; $('y').value = y;
+  $('days').innerHTML = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => `<b>${d}</b>`).join('') +
+    '<span></span>'.repeat(new Date(y, m, 1).getDay());
+  for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+    const text = `${d} ${months[m]} ${y}`;
+    const b = document.createElement('button');
+    b.textContent = d; b.setAttribute('aria-label', text); b.setAttribute('aria-selected', text === chosen);
+    b.onclick = () => { chosen = text; $('picker').value = text; $('cal').classList.add('hidden'); };
+    $('days').appendChild(b);
+  }
+}
+function move(step) { const d = new Date(y, m + step, 1); m = d.getMonth(); y = d.getFullYear(); draw(); }
+$('picker').onclick = () => { $('cal').classList.toggle('hidden'); draw(); };
+$('prev').onclick = () => move(-1);
+$('next').onclick = () => move(1);
+$('m').onchange = () => { m = +$('m').value; draw(); };
+$('y').onchange = () => { y = +$('y').value; draw(); };
+$('in').onchange = $('out').onchange = () => {
+  $('out').min = $('in').value;
+  if (!$('in').value || !$('out').value) return;
+  const n = (new Date($('out').value) - new Date($('in').value)) / 864e5;
+  $('rangeOut').textContent = n > 0 ? `Nights: ${n}` : 'Check out must be after check in';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyboard Actions | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Keyboard Actions</h1>
+<section><h2>Key logger</h2><label>Press any key or combination <input id="keys" autocomplete="off"></label>
+<p class="out" id="keyOut" role="status"></p></section>
+<section><h2>Type slowly</h2><label>Search fruit <input id="search" autocomplete="off"></label><p class="out" id="typed" role="status"></p></section>
+<section><h2>Shortcuts</h2><p>Ctrl+S (Cmd+S on Mac) saves. Escape clears.</p><textarea id="editor" aria-label="Editor" rows="4" cols="50"></textarea><p class="out" id="shortOut" role="status"></p></section>
+<section><h2>Tab order and Enter</h2><input placeholder="First" aria-label="First"><input placeholder="Second" aria-label="Second"><button id="go">Go</button><p class="out" id="goOut" role="status"></p></section>
+<section><h2>Arrow keys</h2><div class="box" id="arena" tabindex="0" aria-label="Arena">Focus me, then use arrows<br><b id="pos">0,0</b></div></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Press Shift+A and Control+Shift+K and verify the log.</li><li>Use pressSequentially to type "mango".</li><li>Select all text in the editor, copy and paste it twice.</li><li>Reach Go using only Tab, then press Enter.</li><li>Move to position 3,2.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const say = (id, t) => $(id).textContent = t;
+$('keys').onkeydown = e => {
+  if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return;
+  const mods = [e.ctrlKey && 'Control', e.metaKey && 'Meta', e.altKey && 'Alt', e.shiftKey && 'Shift'].filter(Boolean);
+  say('keyOut', 'Pressed: ' + [...mods, e.key].join('+'));
+};
+let count = 0;
+$('search').onkeyup = () => say('typed', `Key events: ${++count}, value: ${$('search').value}`);
+$('editor').onkeydown = e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); say('shortOut', 'Saved'); }
+  if (e.key === 'Escape') { $('editor').value = ''; say('shortOut', 'Cleared'); }
+};
+$('go').onclick = () => say('goOut', 'Go activated');
+let x = 0, y = 0;
+$('arena').onkeydown = e => {
+  const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+  if (d) { e.preventDefault(); x += d[0]; y += d[1]; say('pos', `${x},${y}`); }
+};
+</script>
+</body>
+</html>

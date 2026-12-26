@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Upload and Download | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>File Upload and Download</h1>
+<section><h2>Single file</h2><label>Resume <input type="file" id="one"></label><p class="out" id="oneOut" role="status"></p></section>
+<section><h2>Multiple files</h2><label>Photos <input type="file" id="many" multiple></label><ul id="manyOut"></ul></section>
+<section><h2>Button that opens a file chooser</h2><input type="file" id="hiddenFile" class="hidden"><button id="choose">Choose file</button><p class="out" id="chOut" role="status"></p></section>
+<section><h2>Download</h2><a href="data/sample.txt" download>Download sample.txt</a><br><button id="csv">Export CSV</button></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Upload one file and verify its name.</li><li>Upload three files.</li><li>Use the filechooser event with the button.</li><li>Download both files and check their contents.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const info = f => `${f.name} (${f.size} bytes)`;
+$('one').onchange = () => $('oneOut').textContent = $('one').files[0] ? info($('one').files[0]) : '';
+$('many').onchange = () => $('manyOut').replaceChildren(...[...$('many').files].map(f => Object.assign(document.createElement('li'), { textContent: info(f) })));
+$('choose').onclick = () => $('hiddenFile').click();
+$('hiddenFile').onchange = () => $('chOut').textContent = $('hiddenFile').files[0]?.name || '';
+$('csv').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['id,name\n1,Aarav\n2,Diya\n'], { type: 'text/csv' }));
+  a.download = 'employees.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+</script>
+</body>
+</html>

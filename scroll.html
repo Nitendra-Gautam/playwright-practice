@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrolling | Playwright Practice</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/common.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Scrolling</h1>
+<section><h2>Infinite scroll</h2><div class="scroll" id="feed" data-testid="feed" tabindex="0"></div></section>
+<section><h2>Horizontal scroll</h2><div class="scroll" style="height:auto;white-space:nowrap"><span style="display:inline-block;width:1800px">Scroll right to find the button</span><button id="far">Far right button</button></div><p class="out" id="farOut" role="status"></p></section>
+<section style="height:1500px"><h2>Long page</h2><p>Keep scrolling down.</p></section>
+<section><button id="bottom">Bottom button</button><button id="top">Back to top</button><p class="out" id="botOut" role="status"></p></section>
+<section class="tasks"><h2>Practice tasks</h2><ol><li>Scroll the feed until Item 60 is visible.</li><li>Click the far right button.</li><li>Scroll to the bottom button and assert it is in the viewport.</li></ol></section>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+let n = 0;
+function more() {
+  for (let i = 0; i < 20 && n < 100; i++) $('feed').insertAdjacentHTML('beforeend', `<p>Item ${++n}</p>`);
+}
+more();
+$('feed').onscroll = () => { const f = $('feed'); if (f.scrollTop + f.clientHeight >= f.scrollHeight - 10) more(); };
+$('far').onclick = () => $('farOut').textContent = 'Far button clicked';
+$('bottom').onclick = () => $('botOut').textContent = 'Bottom button clicked';
+$('top').onclick = () => window.scrollTo(0, 0);
+</script>
+</body>
+</html>
